@@ -1,0 +1,25 @@
+{
+  "status": "ready",
+  "post_type": "weekly_report",
+  "trading_date": "2026-11-29",
+  "week_range": "2026-11-30 ~ 2026-12-04",
+  "title": "[12월 1주차 관전 포인트] 증안펀드·젠슨 황 청문회·美 고용지표 (11.30~12.04)",
+  "category": "시장 뉴스",
+  "tags": [
+    "코스피",
+    "증안펀드",
+    "미국고용보고서",
+    "젠슨황청문회",
+    "수출입동향",
+    "주간증시전망"
+  ],
+  "body_file": "post.html",
+  "body_format": "tistory_editor_html_fragment",
+  "body_sha256": "88110c6a9fa79a9f9723ee5fb9ab43f85146bbd4c619de220b7966a2f95d181b",
+  "body_bytes": 6626,
+  "charts": [],
+  "thumbnail": null,
+  "visibility": "private",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-11-29T23:40:00+09:00"
+}
