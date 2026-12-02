@@ -41,6 +41,12 @@ MIN_HISTORY  = 300
 POOL_LARGE   = 20
 POOL_SMALL   = 80
 
+# 2026-12-03 (형 지시): 최근 N거래일에 선정된 종목은 후보에서 제외한다.
+# 후보는 거래대금 내림차순이고 N_TOTAL(2)종목이 통과하면 즉시 멈추므로, 제외가
+# 없으면 상위에서 정배열을 유지하는 같은 종목이 매일 다시 뽑힌다
+# (실측: 셀트리온 11-27~12-02 4거래일 연속, 레인보우로보틱스 11-30~12-02 3거래일 연속).
+EXCLUDE_RECENT_DAYS = 5
+
 
 def today_kst() -> dt.date:
     return dt.datetime.now(KST).date()
@@ -416,12 +422,54 @@ def check_book_filter(df_d: pd.DataFrame, asof_idx: int = -1):
     return True, row
 
 
+def _pick_history_path() -> str:
+    return f"{OUT}/pick_history.json"
+
+
+def recent_picked_codes(day: dt.date, n: int = EXCLUDE_RECENT_DAYS) -> set[str]:
+    """최근 n거래일에 선정된 종목코드. day 이전 기록만 본다(오늘 재실행 대비)."""
+    try:
+        hist = json.load(open(_pick_history_path()))
+    except Exception:
+        return set()
+    past = sorted((h for h in hist if h.get("date", "") < day.isoformat()),
+                  key=lambda h: h["date"])
+    codes: set[str] = set()
+    for h in past[-n:]:
+        codes.update(str(c).zfill(6) for c in h.get("codes", []))
+    return codes
+
+
+def save_pick_history(day: dt.date, picked: list) -> None:
+    """오늘 선정분을 이력에 남긴다. 같은 날짜는 덮어쓰고 최근 60건만 보관."""
+    path = _pick_history_path()
+    try:
+        hist = json.load(open(path))
+    except Exception:
+        hist = []
+    hist = [h for h in hist if h.get("date") != day.isoformat()]
+    hist.append({"date": day.isoformat(),
+                 "codes": [p["code"] for p in picked],
+                 "names": [p["name"] for p in picked]})
+    hist.sort(key=lambda h: h["date"])
+    json.dump(hist[-60:], open(path, "w"), ensure_ascii=False, indent=1)
+
+
 def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
     d = df.dropna(subset=["value"]).copy()
     d = d[d["value"] >= MIN_VALUE]
     bad = d["name"].str.contains(r"우$|우[ABC]$|스팩|제\d+호|KODEX|TIGER|KBSTAR|ARIRANG|"
                                  r"ETN|레버리지|인버스|선물", regex=True, na=False)
     d = d[~bad]
+
+    # 2026-12-03 (형 지시): 최근 EXCLUDE_RECENT_DAYS 거래일 선정 종목 제외.
+    # d 자체를 걸러 두면 아래 '눌림 보충' 루프에도 같은 제외가 적용된다.
+    recent = recent_picked_codes(day)
+    if recent:
+        before = len(d)
+        d = d[~d["code"].astype(str).str.zfill(6).isin(recent)]
+        print(f"[ok] 최근 {EXCLUDE_RECENT_DAYS}거래일 선정 종목 {len(recent)}개 제외 "
+              f"(후보 {before} → {len(d)}): {sorted(recent)}")
 
     large = d[d["mcap"].fillna(0) >= LARGE_CAP_KR].sort_values("value", ascending=False)
     mid = d[(d["mcap"].fillna(0) < LARGE_CAP_KR) & (d["chg"] >= -10) & (d["chg"] <= 20)]
@@ -547,6 +595,8 @@ def main():
                        "value": None if pd.isna(r.get("value")) else float(r["value"]),
                        "mcap": None if pd.isna(r.get("mcap")) else float(r["mcap"]),
                        "news": news})
+
+    save_pick_history(day, picked)
 
     # ── watchlist 자동 갱신 ──────────────────────────────────
     watch = []
