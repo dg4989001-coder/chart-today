@@ -1,0 +1,36 @@
+{
+ "status": "ready",
+ "post_type": "weekly_report",
+ "trading_date": "2026-12-05",
+ "week_range": "2026-11-30 ~ 2026-12-04",
+ "title": "[12월 1주차 주간 리포트] 코스피 5,241.55(+6.63%)·코스닥 +0.34% — 나흘 오른 뒤 금요일 5% 급락 (2026.11.30~12.04)",
+ "category": "시장 뉴스",
+ "tags": [
+  "주간리포트",
+  "코스피",
+  "코스닥",
+  "증안펀드",
+  "오픈AI",
+  "삼성전자",
+  "SK하이닉스"
+ ],
+ "body_file": "post.html",
+ "body_format": "tistory_editor_html_fragment",
+ "body_sha256": "72eb3f901e579ceceadaf1632e907441547b9baab358ec12746268c6782e3d4f",
+ "body_bytes": 13712,
+ "charts": [
+  "out/charts/005930_20261204.png",
+  "out/charts/000660_20261204.png"
+ ],
+ "thumbnail": "out/charts/005930_20261204.png",
+ "visibility": "private",
+ "reviewed_by": "claude",
+ "reviewed_at": "2026-12-05T17:05:00+09:00",
+ "review": {
+  "index_source": "Daum market_index/days (300거래일, MA 직접 계산) — 12-03의 HTTP 500 재발 없음",
+  "stock_close_source": "Daum regularTradePrice 직접 대조 8종목 전원 일치 (CSV·watchlist와도 일치)",
+  "number_checks": "지수 14건 + MA 9건 + 종목 48건 = 71건, 불일치 0건",
+  "corrections": "AI 티 문장 삭제 1건 · 어색한 표현 수정 3건",
+  "notes": "일별 수급 금액은 사고 47 규칙에 따라 금액 없이 방향만 서술. market.json의 chg는 오염(SK −2.11% vs 실제 −2.81%)이라 미사용."
+ }
+}
