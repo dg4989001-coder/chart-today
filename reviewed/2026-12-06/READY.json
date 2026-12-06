@@ -1,0 +1,30 @@
+{
+  "status": "ready",
+  "post_type": "weekly_report",
+  "trading_date": "2026-12-06",
+  "week_range": "2026-12-07 ~ 2026-12-11",
+  "title": "[12월 2주차 관전 포인트] FOMC·美 CPI·선물옵션 동시만기 (12.07~12.11)",
+  "category": "시장 뉴스",
+  "tags": [
+    "코스피",
+    "FOMC",
+    "미국CPI",
+    "동시만기",
+    "코스피200정기변경",
+    "주간증시전망"
+  ],
+  "body_file": "post.html",
+  "body_format": "tistory_editor_html_fragment",
+  "body_sha256": "7e5743e6f3757e1c711e7077c896da0378ff347995c58a92e89571b4ad2e4ac6",
+  "body_bytes": 8677,
+  "charts": [],
+  "thumbnail": null,
+  "visibility": "private",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-06T16:40:00+09:00",
+  "review": {
+    "index_source": "Daum market_index/days 300거래일 정상 응답, MA 직접 계산 — 12-05 주간 리포트 MA와 일치",
+    "watch_stocks": "data/*.csv 88개 중 평가 82개(마지막 거래일 행 없음 6개 제외), 조건 통과 6개 중 상위 5개 게재. 5개 종가·고가·저가 Daum 일치",
+    "schedule_sources": "FOMC(연준 캘린더), CPI(BLS 일정), 브로드컴(IR 공시), 정기변경(MTN), 동시만기(이투데이·EBN)"
+  }
+}
