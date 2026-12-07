@@ -1,0 +1,52 @@
+{
+ "status": "ready",
+ "post_type": "daily_hot",
+ "trading_date": "2026-12-07",
+ "title": "12월 7일 코스피 0.34% 하락 — LG씨엔에스 1.18%·대한광통신 8.01% 상승",
+ "category": "오늘의 핫종목",
+ "tags": [
+  "LG씨엔에스",
+  "대한광통신",
+  "양자내성암호",
+  "코스닥150",
+  "코스피",
+  "차트분석"
+ ],
+ "body_file": "post.html",
+ "body_format": "tistory_editor_html_fragment",
+ "body_sha256": "d58a59d32c99019c1fb76f896fef80669c96f7db2857d5271d6e4b3d11bd918d",
+ "body_bytes": 7413,
+ "charts": [
+  "out/charts/064400_20261207.png",
+  "out/charts/010170_20261207.png"
+ ],
+ "thumbnail": "out/charts/064400_20261207.png",
+ "visibility": "private",
+ "source_manuscript": "claude/발행분-061-20261207.md",
+ "source_commit": "ab0d54a521844fe3b781fa848fee922846917cf2",
+ "reviewed_by": "claude",
+ "reviewed_at": "2026-12-07T19:00:00+09:00",
+ "review": {
+  "numeric_errors": 4,
+  "corrections": 23,
+  "verify_file": "out/verify/20261207.json",
+  "verify_status": "fail",
+  "verify_errors": 4,
+  "verify_warnings": 6,
+  "manual_dispatch": true,
+  "note": "그날 run 이 0건이어서 수동 실행(run #198, workflow_dispatch, 09:17:07Z = 18:17 KST). 장 마감(15:30 KST) 뒤 시각을 확인하고 눌렀습니다. out/market.json generated_at 09:23:52Z = 18:23 KST 로 장중 생성분이 아닙니다(사고 46 무발현). 지표 독립 재계산이 verify recomputed 와 완전 일치(9회 연속). 수치 정정 4건: ① 대한광통신 거래량 배수 1.4배→1.6배 — 원고가 Daum 거래량(7,201,562주)을 적으면서 배수는 CSV 거래량(6,330,697주)으로 계산했습니다. Daum 거래대금 106,606,313,210원 ÷ 7,201,562주 = 14,803원으로 당일 가격대(14,230~15,340원) 안이고, CSV 거래량으로 나누면 16,840원으로 당일 고가를 넘어 불가능합니다. Daum 값이 정본입니다(afterMarketAvailable=false 로 시간외 거래 없음). ② LG씨엔에스 거래량 5,371,312주 삭제 — Daum 5,372,711·analysis 5,369,932 어느 쪽과도 불일치(사고 36). 배수 3.7배는 양쪽 모두 동일해 유지. ③④ 정배열 범위 과장 2건 — LG씨엔에스는 120일선(73,169원)이 60일선(72,627원) 위, 대한광통신은 60일선(14,543원)이 5일선(14,372원) 위로 중장기 미정렬. 둘 다 60·120일선을 본문에 명시했습니다. 재료 전면 교체: 원고가 LG씨엔에스 재료로 LG에너지솔루션 사이버 공격 기사 3건을 올렸으나 ⓐ 다른 회사이고 ⓑ 전부 18:02~18:16 마감 후 기사이며 ⓒ 전부 n.news.naver.com 미러라 본문을 읽을 수 없어 절 전체를 삭제했습니다. 실제 재료는 양자내성암호(PQC)입니다 — 이데일리(edaily.co.kr 원문, 12-07 09:47) 확인: 12월 5일 오픈AI·앤스로픽이 현행 암호 일부의 수학적 약점을 밝히고 PQC 전환을 2027년 상반기로 앞당겼고, 하나증권이 LG씨엔에스를 관심종목으로 제시했습니다. 동반 상승 종목 종가는 Daum regularTradePrice 로 직접 확인했습니다(지니언스 70,700원 상한가·한국정보인증 10,940원 상한가·삼성에스디에스 262,000원 +10.08%). 대한광통신은 네이버 미러 대신 한국아이닷컴(11-19) 원문으로 코스닥150·KRX300 편입(11월 17일 위원회 결정, 11월 18일 발표, 12월 11일 적용)을 확정했습니다. 아시아경제 ETF 기사는 12-06 자이고 종목과 무관해 삭제했습니다. 대한광통신 저가는 Daum 14,230원 / CSV 14,330원 으로 갈려 본문에 쓰지 않았습니다(verify errors 1건). 52주 저점도 본문에 없어 verify errors 1건은 본문 무관입니다. AI 티 문장 4건 삭제, 어색한 표현 11건 정정. 지수 맥락을 도입 문단에 넣었습니다. Daum market_index/days 가 또 HTTP 500 이라 언론 2곳(파이낸셜뉴스 16:06·뉴스1 15:36)과 전일 종가 산술로 대조했습니다.",
+  "index": {
+   "kospi": {
+    "close": 5223.94,
+    "change": -17.61,
+    "change_pct": -0.34
+   },
+   "kosdaq": {
+    "close": 707.27,
+    "change": -4.12,
+    "change_pct": -0.58
+   },
+   "source": "Daum market_index API HTTP 500 — 파이낸셜뉴스·뉴스1 대조 + 전일 종가 산술 검산"
+  }
+ }
+}
