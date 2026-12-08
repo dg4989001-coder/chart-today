@@ -1,0 +1,163 @@
+{
+ "trading_date": "20261208",
+ "manuscript": "claude/발행분-062-20261208.md",
+ "generated_at": "2026-12-09T04:29:31.410525+09:00",
+ "status": "pass",
+ "error_count": 0,
+ "warning_count": 4,
+ "errors": [],
+ "warnings": [
+  "006400 ma60 = 503458.3 (analysis 에 없음 — 정배열 판정에 사용)",
+  "006400 ma120 = 490120.8 (analysis 에 없음 — 정배열 판정에 사용)",
+  "018260 ma60 = 214845.0 (analysis 에 없음 — 정배열 판정에 사용)",
+  "018260 ma120 = 214737.5 (analysis 에 없음 — 정배열 판정에 사용)"
+ ],
+ "stocks": {
+  "006400": {
+   "name": "삼성SDI",
+   "recomputed": {
+    "ma5": 462000.0,
+    "ma10": 454350.0,
+    "ma20": 449600.0,
+    "ma60": 503458.3333,
+    "ma120": 490120.8333,
+    "ma240": 470039.5833,
+    "rsi": 51.6793,
+    "macd": -8265.4131,
+    "macd_sig": -14305.8305,
+    "macd_hist": 6040.4174,
+    "tenkan": 456750.0,
+    "kijun": 466750.0,
+    "recent60_high": 600000.0,
+    "recent60_low": 380500.0,
+    "recent120_high": 600000.0,
+    "recent120_low": 341500.0,
+    "recent240_high": 723000.0,
+    "recent240_low": 259000.0,
+    "high_52w_calendar": 723000.0,
+    "low_52w_calendar": 259000.0,
+    "high_52w_calendar_date": "2026-04-30",
+    "low_52w_calendar_date": "2026-01-02",
+    "vol_ma20_prev": 565907.8,
+    "vol_ratio": 0.8653,
+    "open": 435000.0,
+    "high": 475500.0,
+    "low": 431500.0,
+    "close": 474500.0,
+    "volume": 489687.0,
+    "prev_close": 441500.0,
+    "date": "2026-12-08"
+   },
+   "daum": {
+    "name": "삼성SDI",
+    "market": "KOSPI",
+    "tradeDate": "20261208",
+    "close": 474500.0,
+    "prev_close": 441500.0,
+    "open": 435000.0,
+    "high": 475500.0,
+    "low": 431500.0,
+    "volume": 489042,
+    "chg_pct": 7.474518686296716,
+    "high_52w": 723000.0,
+    "low_52w": 259000.0,
+    "high_52w_date": "2026-04-30",
+    "low_52w_date": "2026-01-02",
+    "listing_date": "1979-02-27",
+    "market_cap": 38076662925000
+   },
+   "arrangement": {
+    "full": false,
+    "short": true,
+    "broken": [
+     "ma20(449600.0) <= ma60(503458.3)"
+    ],
+    "values": {
+     "ma5": 462000.0,
+     "ma10": 454350.0,
+     "ma20": 449600.0,
+     "ma60": 503458.3333333333,
+     "ma120": 490120.8333333333,
+     "ma240": 470039.5833333333
+    }
+   },
+   "unknown_numbers": [],
+   "chart": {
+    "path": "./out/charts/006400_20261208.png",
+    "bytes": 298828
+   }
+  },
+  "018260": {
+   "name": "삼성에스디에스",
+   "recomputed": {
+    "ma5": 244800.0,
+    "ma10": 223260.0,
+    "ma20": 219975.0,
+    "ma60": 214845.0,
+    "ma120": 214737.5,
+    "ma240": 197610.0,
+    "rsi": 73.5937,
+    "macd": 9419.2425,
+    "macd_sig": 2054.184,
+    "macd_hist": 7365.0585,
+    "tenkan": 235900.0,
+    "kijun": 226500.0,
+    "recent60_high": 280500.0,
+    "recent60_low": 172500.0,
+    "recent120_high": 280500.0,
+    "recent120_low": 172500.0,
+    "recent240_high": 388500.0,
+    "recent240_low": 146100.0,
+    "high_52w_calendar": 388500.0,
+    "low_52w_calendar": 146100.0,
+    "high_52w_calendar_date": "2026-06-01",
+    "low_52w_calendar_date": "2026-04-13",
+    "vol_ma20_prev": 408831.7,
+    "vol_ratio": 2.4094,
+    "open": 247500.0,
+    "high": 280500.0,
+    "low": 243000.0,
+    "close": 275500.0,
+    "volume": 985050.0,
+    "prev_close": 262000.0,
+    "date": "2026-12-08"
+   },
+   "daum": {
+    "name": "삼성에스디에스",
+    "market": "KOSPI",
+    "tradeDate": "20261208",
+    "close": 275500.0,
+    "prev_close": 262000.0,
+    "open": 247500.0,
+    "high": 280500.0,
+    "low": 243000.0,
+    "volume": 984959,
+    "chg_pct": 5.15267175572518,
+    "high_52w": 388500.0,
+    "low_52w": 146100.0,
+    "high_52w_date": "2026-06-01",
+    "low_52w_date": "2026-04-13",
+    "listing_date": "2014-11-14",
+    "market_cap": 21704472900000
+   },
+   "arrangement": {
+    "full": true,
+    "short": true,
+    "broken": [],
+    "values": {
+     "ma5": 244800.0,
+     "ma10": 223260.0,
+     "ma20": 219975.0,
+     "ma60": 214845.0,
+     "ma120": 214737.5,
+     "ma240": 197610.0
+    }
+   },
+   "unknown_numbers": [],
+   "chart": {
+    "path": "./out/charts/018260_20261208.png",
+    "bytes": 300062
+   }
+  }
+ }
+}
