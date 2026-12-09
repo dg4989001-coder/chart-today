@@ -47,6 +47,24 @@ POOL_SMALL   = 80
 # (실측: 셀트리온 11-27~12-02 4거래일 연속, 레인보우로보틱스 11-30~12-02 3거래일 연속).
 EXCLUDE_RECENT_DAYS = 5
 
+# 2026-12-09 (형 지시): 「시세 수집」 단계에 벽시계 예산을 둔다.
+# 사고: run #205(2026-12-09 수동 실행)가 이 단계에서 24분 5초를 쓰고
+# daily.yml 의 job timeout-minutes 상한에 걸려 잡 전체가 cancelled 됐다.
+# 지표 계산·원고 생성·검증·커밋 단계가 전부 skipped 돼 그날 글이 통째로 없어졌다.
+# 원인(코드 구조): 종목당 daily() 는 네이버 일봉(timeout 30s) → 야후(30s) → pykrx
+# 폴백에 Daum 전구간 종가 조회(15s)와 정규장 종가 조회(10s), sleep 0.6s 를 더한다.
+# 그런데 호출 횟수에 상한이 없다 —
+#   pick() 1차 루프 최대 POOL_LARGE+POOL_SMALL(100)종목
+#   + 눌림 보충 루프 최대 50종목
+#   + main() 의 watchlist 갱신 루프 = watchlist.json 항목 수(2026-12-09 기준 83개, 매일 +2)
+# 통과 종목이 적은 날(지수 하락일)에는 1차 루프가 끝까지 돌기 때문에 비용이 수십 분으로
+# 늘어난다. 아래 예산은 그 비용에 상한을 씌워, 느린 날에도 원고 생성·커밋까지는
+# 반드시 도달하게 한다. 예산을 넘기면 남은 후보 검사를 건너뛰고(선정 종목이 줄 수 있다),
+# watchlist 는 기존 값을 그대로 유지한다. 환경변수로 조정할 수 있다.
+PICK_BUDGET_SEC     = int(os.environ.get("PICK_BUDGET_SEC", "600"))
+FALLBACK_BUDGET_SEC = int(os.environ.get("FALLBACK_BUDGET_SEC", "180"))
+WATCH_BUDGET_SEC    = int(os.environ.get("WATCH_BUDGET_SEC", "420"))
+
 
 def today_kst() -> dt.date:
     return dt.datetime.now(KST).date()
@@ -489,7 +507,12 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
           f"(대형 {min(len(large), POOL_LARGE)} · 중소형 {min(len(small), POOL_SMALL)})")
 
     passed, already, cached = [], set(), {}
+    t_pick = time.monotonic()
     for _, r in cand.iterrows():
+        if time.monotonic() - t_pick > PICK_BUDGET_SEC:
+            print(f"[warn] 1차 필터 예산 {PICK_BUDGET_SEC}초 초과 — 남은 후보 검사를 중단합니다 "
+                  f"(검사 {len(cached)}종목 통과 {len(passed)}종목)", file=sys.stderr)
+            break
         code = str(r["code"]).zfill(6)
         try:
             df_d = add_indicators(daily(code, r.get("market"), day))
@@ -508,8 +531,13 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
     if len(passed) < N_TOTAL:
         needed = N_TOTAL - len(passed)
         print(f"[info] {needed}종목 부족 → 눌림 관찰 대상 보충 시도")
+        t_fb = time.monotonic()
         for _, r in d.sort_values("value", ascending=False).head(50).iterrows():
             if len(passed) >= N_TOTAL: break
+            if time.monotonic() - t_fb > FALLBACK_BUDGET_SEC:
+                print(f"[warn] 눌림 보충 예산 {FALLBACK_BUDGET_SEC}초 초과 — 중단합니다",
+                      file=sys.stderr)
+                break
             code = str(r["code"]).zfill(6)
             if code in already: continue
             try:
@@ -605,7 +633,13 @@ def main():
     existing_codes = {w["code"] for w in existing}
 
     # 1) 기존 watchlist 항목: 최신 종가 갱신
+    #    2026-12-09: 항목 수가 매일 늘어 이 루프만으로도 수 분이 든다. 예산을 넘기면
+    #    남은 항목은 기존 값을 그대로 유지한다(종가 갱신이 하루 늦어질 뿐, 글에는 쓰지 않는다).
+    t_watch = time.monotonic()
     for w in existing:
+        if time.monotonic() - t_watch > WATCH_BUDGET_SEC:
+            watch.append(w)
+            continue
         try:
             df = fix_last_close(w["code"], daily(w["code"], w.get("market"), day))
             df.to_csv(f"{DATA}/{w['code']}.csv", index=False, date_format="%Y-%m-%d")
