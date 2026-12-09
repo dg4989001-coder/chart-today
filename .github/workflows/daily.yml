@@ -43,7 +43,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 2026-12-09 (형 지시): 25 → 45 분. run #205 가 「시세 수집」에서 24분 5초를 쓰고
+    # 이 상한에 걸려 잡 전체가 cancelled 됐고, 원고·검증·커밋 단계가 전부 skipped 돼
+    # 그날 글이 통째로 없어졌다. fetch.py 에 단계별 벽시계 예산(PICK/FALLBACK/WATCH)을
+    # 넣어 「시세 수집」을 약 20분 안으로 묶었고, 여기에 여유를 둔다.
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
