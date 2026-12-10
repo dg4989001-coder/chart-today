@@ -5,7 +5,7 @@ DeepSeek API로 블로그 원고 5편 자동 생성
 - 입력: out/market.json, out/analysis/<code>.json, picked[].news
 - 출력: claude/발행분-XXX-YYYYMMDD.md
 """
-import json, os, re, sys
+import json, os, re, sys, time
 from datetime import datetime
 from pathlib import Path
 import requests
@@ -222,9 +222,47 @@ def call_deepseek(user_prompt: str) -> str:
         "temperature": 0.7,
         "max_tokens": 8000,
     }
-    r = requests.post(DEEPSEEK_URL, headers=headers, json=payload, timeout=180)
+    r = requests.post(DEEPSEEK_URL, headers=headers, json=payload, timeout=150)
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"]
+
+
+# 2026-12-11 (형 지시 「미발행 사고가 나지 않도록 점검·보완」):
+# 예전에는 DeepSeek 호출이 한 번뿐이라 503·타임아웃·JSON 잘림 한 번에 단계가 실패했고,
+# 그러면 '결과 커밋'까지 건너뛰어 그날 원고가 통째로 없어졌다(수동 실행은 하루 1회 원칙).
+# 일시 장애는 몇 십 초 뒤 대개 풀리므로 같은 프롬프트로 최대 DEEPSEEK_ATTEMPTS 번 다시 묻는다.
+# 응답이 JSON 으로 안 풀리거나 필수 키가 빠진 경우도 다시 묻는다.
+DEEPSEEK_ATTEMPTS = int(os.environ.get("DEEPSEEK_ATTEMPTS", "4"))
+DEEPSEEK_BACKOFF = (0, 20, 60, 120)
+REQUIRED_KEYS = ("title", "tags", "body_html")
+
+
+def parse_article(content: str) -> dict:
+    content = content.strip()
+    if content.startswith("```"):
+        content = re.sub(r"^```(?:json)?\s*", "", content)
+        content = re.sub(r"\s*```$", "", content)
+    data = json.loads(content)
+    missing = [k for k in REQUIRED_KEYS if not data.get(k)]
+    if missing:
+        raise ValueError(f"응답에 필수 키 없음: {missing}")
+    return data
+
+
+def generate_with_retry(user_prompt: str) -> dict:
+    last = None
+    for i in range(DEEPSEEK_ATTEMPTS):
+        wait = DEEPSEEK_BACKOFF[min(i, len(DEEPSEEK_BACKOFF) - 1)]
+        if wait:
+            print(f"[retry] DeepSeek {i + 1}/{DEEPSEEK_ATTEMPTS}번째 시도 전 {wait}초 대기",
+                  file=sys.stderr)
+            time.sleep(wait)
+        try:
+            return parse_article(call_deepseek(user_prompt))
+        except Exception as e:  # noqa: BLE001 — HTTP·타임아웃·JSON·키 누락 모두 재시도
+            last = e
+            print(f"[warn] DeepSeek {i + 1}/{DEEPSEEK_ATTEMPTS}번째 실패: {e!r}", file=sys.stderr)
+    raise RuntimeError(f"DeepSeek {DEEPSEEK_ATTEMPTS}회 모두 실패: {last!r}")
 
 
 def build_roundup_prompt(items, day):
@@ -360,12 +398,7 @@ def main():
     names = ", ".join(f"{it['pick']['name']}({it['pick']['code']})" for it in items)
     print(f"[생성] 묶음 글 1편 — {names}")
 
-    content = call_deepseek(build_roundup_prompt(items, day))
-    content = content.strip()
-    if content.startswith("```"):
-        content = re.sub(r"^```(?:json)?\s*", "", content)
-        content = re.sub(r"\s*```$", "", content)
-    data = json.loads(content)
+    data = generate_with_retry(build_roundup_prompt(items, day))
     print(f"[완료] {data['title']}")
 
     # 발행 작업이 Daum과 바로 대조할 수 있도록 사용한 수치를 표로 남긴다
