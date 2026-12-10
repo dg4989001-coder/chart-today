@@ -65,6 +65,34 @@ PICK_BUDGET_SEC     = int(os.environ.get("PICK_BUDGET_SEC", "600"))
 FALLBACK_BUDGET_SEC = int(os.environ.get("FALLBACK_BUDGET_SEC", "180"))
 WATCH_BUDGET_SEC    = int(os.environ.get("WATCH_BUDGET_SEC", "420"))
 
+# 2026-12-11 (형 지시 「미발행 사고가 나지 않도록 점검·보완」):
+# pick() 은 종목별 일봉 수집 예외를 [warn] 으로 삼키고 다음 종목으로 넘어간다.
+# 그래서 네이버·야후·pykrx 가 한꺼번에 막힌 날(데이터 장애)이나 예산을 다 써 버린 날에도
+# 결과가 「조건을 통과한 종목이 없는 날」(사고 28, 정상 종료)과 똑같이 보였다 —
+# run 은 초록색 success 인데 원고는 없고, 검수 세션은 그 이유를 알 수 없었다.
+# 아래 통계로 두 경우를 가른다. 장애로 판정되면 market.json 에 pick_stats 를 남기고
+# 종료 코드 3 으로 끝내 run 을 실패로 표시한다(daily.yml 이 한 번 다시 돌리고,
+# 그래도 실패하면 검수 세션이 실패한 run 을 보고 수동 실행을 다시 건다).
+PICK_STATS = {"checked": 0, "errors": 0, "budget_hit": False,
+              "fb_checked": 0, "fb_errors": 0, "fb_budget_hit": False}
+OUTAGE_MIN_CHECKED = 10      # 이만큼은 검사해 봐야 비율을 믿는다
+OUTAGE_ERROR_RATIO = 0.5     # 검사한 종목의 절반 이상이 수집 실패면 데이터 장애
+
+
+def pick_outage_reason(picked: list, rejected: list) -> str | None:
+    """선정 0건이 '조건 미통과'가 아니라 장애·예산 초과 때문이면 그 이유를, 아니면 None."""
+    if picked:
+        return None
+    st = PICK_STATS
+    if st["budget_hit"]:
+        return (f"1차 필터 예산 {PICK_BUDGET_SEC}초 초과로 후보를 다 보지 못했다 "
+                f"(검사 {st['checked']} · 수집 실패 {st['errors']})")
+    if st["checked"] >= OUTAGE_MIN_CHECKED and st["errors"] >= OUTAGE_ERROR_RATIO * st["checked"]:
+        return f"후보 일봉 수집 실패 {st['errors']}/{st['checked']} — 데이터 출처 장애"
+    if rejected and all(str(x.get("reason", "")).startswith("일봉 수집 실패") for x in rejected):
+        return f"통과 후보 {len(rejected)}종목 전부 일봉 재수집 실패 — 데이터 출처 장애"
+    return None
+
 
 def today_kst() -> dt.date:
     return dt.datetime.now(KST).date()
@@ -510,10 +538,12 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
     t_pick = time.monotonic()
     for _, r in cand.iterrows():
         if time.monotonic() - t_pick > PICK_BUDGET_SEC:
+            PICK_STATS["budget_hit"] = True
             print(f"[warn] 1차 필터 예산 {PICK_BUDGET_SEC}초 초과 — 남은 후보 검사를 중단합니다 "
                   f"(검사 {len(cached)}종목 통과 {len(passed)}종목)", file=sys.stderr)
             break
         code = str(r["code"]).zfill(6)
+        PICK_STATS["checked"] += 1
         try:
             df_d = add_indicators(daily(code, r.get("market"), day))
             cached[code] = df_d
@@ -521,6 +551,7 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
             if ok:
                 passed.append(r); already.add(code)
         except Exception as e:
+            PICK_STATS["errors"] += 1
             print(f"[warn] pick {r['name']}: {e}", file=sys.stderr)
             continue
         if len(passed) >= N_TOTAL:
@@ -535,6 +566,7 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
         for _, r in d.sort_values("value", ascending=False).head(50).iterrows():
             if len(passed) >= N_TOTAL: break
             if time.monotonic() - t_fb > FALLBACK_BUDGET_SEC:
+                PICK_STATS["fb_budget_hit"] = True
                 print(f"[warn] 눌림 보충 예산 {FALLBACK_BUDGET_SEC}초 초과 — 중단합니다",
                       file=sys.stderr)
                 break
@@ -550,6 +582,7 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
                 if code in cached:
                     df_d = cached[code]
                 else:
+                    PICK_STATS["fb_checked"] += 1
                     df_d = add_indicators(daily(code, r.get("market"), day))
                 cached[code] = df_d
                 if not (-10 <= r["chg"] <= 0): continue
@@ -563,6 +596,7 @@ def pick(df: pd.DataFrame, day: dt.date) -> pd.DataFrame:
                         print(f"[info] 눌림 보충: {r['name']} ({back}일 전 통과, 오늘 {r['chg']:+.2f}%)")
                         break
             except Exception as e:
+                PICK_STATS["fb_errors"] += 1
                 print(f"[warn] fallback {r['name']}: {e}", file=sys.stderr)
                 continue
 
@@ -674,12 +708,19 @@ def main():
     json.dump(watch, open(wf, "w"), ensure_ascii=False, indent=1)
 
 
+    outage = pick_outage_reason(picked, rejected)
     out = {"date": day.isoformat(), "source": source,
            "picked": picked, "rejected": rejected, "watchlist": watch,
+           "pick_stats": {**PICK_STATS, "outage": outage},
            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     json.dump(out, open(f"{OUT}/market.json", "w"), ensure_ascii=False, indent=1)
     print("\n[완료]", json.dumps({"picked": len(picked), "rejected": len(rejected)},
                                 ensure_ascii=False))
+    if outage:
+        # 2026-12-11: 선정 0건이 장애·예산 초과 때문이면 실패로 끝낸다(위 PICK_STATS 주석).
+        print(f"[error] 선정 0건 — {outage}. 「조건을 통과한 종목이 없는 날」이 아니므로 "
+              f"실패로 종료합니다(종료 코드 3).", file=sys.stderr)
+        sys.exit(3)
     if not picked:
         # 2026-10-28 (사고 28): "조건을 통과한 종목이 없는 날"은 고장이 아니다.
         # 예전에는 exit 1 이어서 run 전체가 빨간 실패로 남아 진짜 고장과 구분되지
