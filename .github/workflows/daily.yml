@@ -104,8 +104,25 @@ jobs:
         run: python market_guard.py >> "$GITHUB_OUTPUT"
 
       - name: 시세 수집
+        # 2026-12-11 (형 지시 「미발행 사고 점검·보완」): 네이버 스냅샷 API 일시 오류처럼
+        # 금방 끝나는 실패는 그 자리에서 한 번 더 돌린다(예전에는 그대로 run 실패 →
+        # 그날 원고 없음). 10분 넘게 돈 뒤의 실패(예산 초과 판정 등, fetch.py 종료 코드 3)는
+        # 다시 돌려도 45분 상한에 걸릴 수 있어 재시도하지 않고 실패로 남긴다 —
+        # 검수 세션이 실패한 run 을 보고 수동 실행을 한 번 더 건다.
         if: github.event_name == 'workflow_dispatch' || (steps.guard.outputs.skip == 'false' && steps.dedup.outputs.done == 'false')
-        run: python fetch.py ${{ github.event.inputs.date || steps.guard.outputs.tradedate }}
+        run: |
+          DAY_ARG="${{ github.event.inputs.date || steps.guard.outputs.tradedate }}"
+          START=$(date +%s)
+          if python fetch.py $DAY_ARG; then exit 0; else RC=$?; fi
+          ELAPSED=$(( $(date +%s) - START ))
+          echo "::warning::시세 수집 1차 실패 (종료 코드 $RC, ${ELAPSED}초)"
+          if [ "$ELAPSED" -ge 600 ]; then
+            echo "::error::10분 넘게 돈 뒤 실패 — 재시도하지 않음"
+            exit "$RC"
+          fi
+          sleep 60
+          echo "[retry] 시세 수집 재시도"
+          python fetch.py $DAY_ARG
 
       - name: 지표 계산 및 차트 생성
         if: github.event_name == 'workflow_dispatch' || (steps.guard.outputs.skip == 'false' && steps.dedup.outputs.done == 'false')
@@ -146,14 +163,41 @@ jobs:
           git config user.name  "chart-today-bot"
           git config user.email "actions@github.com"
           DAY="${{ github.event.inputs.date || steps.guard.outputs.tradedate }}"
-          if [ -z "$DAY" ]; then DAY=$(TZ=Asia/Seoul date +%Y-%m-%d); fi
+          if [ -z "$DAY" ]; then
+            # 사고 35 와 같은 규칙: 09:00 KST 이전이면 전날이 기준 거래일
+            DAY=$(TZ=Asia/Seoul date +%Y-%m-%d)
+            if [ "$(TZ=Asia/Seoul date +%-H)" -lt 9 ]; then
+              DAY=$(TZ=Asia/Seoul date -d yesterday +%Y-%m-%d)
+            fi
+          fi
           git add -A data out claude watchlist.json
           if git diff --staged --quiet; then
             echo "변경 없음"
-          else
-            git commit -m "데이터 갱신 + 원고 생성 $DAY"
-            git push
+            exit 0
           fi
+          git commit -m "데이터 갱신 + 원고 생성 $DAY"
+          # 2026-12-11 (형 지시 「미발행 사고 점검·보완」): 예전에는 git push 한 번뿐이었다.
+          # run 이 도는 10분 사이에 main 에 다른 커밋(검수본 reviewed/·코드 수정·주말 글)이
+          # 들어오면 push 가 non-fast-forward 로 거부돼 그날 원고·데이터가 통째로 버려졌다.
+          # 이 단계가 올리는 경로(data/ out/ claude/ watchlist.json)는 사람이 손대는
+          # reviewed/·*.py·*.yml 과 겹치지 않으므로 rebase 로 얹으면 충돌 없이 올라간다.
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "[push] 성공 (시도 $i)"
+              exit 0
+            fi
+            echo "::warning::push 거부 (시도 $i) — origin/main 위로 rebase 후 재시도"
+            sleep $(( i * 5 ))
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "::error::rebase 충돌 — 같은 파일을 다른 커밋이 고쳤다. 사람이 확인해야 한다"
+              git status --short | head -50
+              exit 1
+            fi
+          done
+          echo "::error::push 5회 실패"
+          exit 1
 
       - name: 실패 시 로그 업로드
         if: failure()
