@@ -38,6 +38,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 
 try:
@@ -208,9 +209,21 @@ def recompute(rows):
 
 
 def fetch_daum(code, timeout=15):
-    req = urllib.request.Request(DAUM_QUOTE.format(code=code), headers=DAUM_HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+    """2026-12-13 (형 지시 ②, 개선안 3-A): 재시도 3회(2·5·10초).
+
+    2026-12-11 에 058610 이 단순 타임아웃 한 번으로 대조 자체를 건너뛰었는데
+    errors 는 0 이라 「일치」와 구분되지 않았다. 재시도로 그 경우를 줄인다.
+    """
+    last = None
+    for wait in (2, 5, 10):
+        try:
+            req = urllib.request.Request(DAUM_QUOTE.format(code=code), headers=DAUM_HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            last = e
+            time.sleep(wait)
+    raise RuntimeError("Daum 조회 3회 실패: %s" % last)
 
 
 def daum_facts(j):
@@ -581,14 +594,29 @@ def main():
     # 본문을 종목별 구간으로 나눈다 (한 글에 여러 종목이 섞여 있으므로)
     sections, common = split_sections(text, [x[4] for x in loaded])
 
+    # 2026-12-13 (형 지시 ②, 개선안 3-A): Daum 대조에 실패하면 error 로 올린다.
+    # 예전에는 warnings 로만 남아 「errors 0 = Daum 과 일치」로 오독될 수 있었다.
+    # 실제로는 「대조를 아예 못 함」이었고, 그대로 믿었으면 틀린 글이 나갔다.
     daum_all = {}
+    daum_compared = {}
     if not args.no_daum:
         for code, _a, _r, _rc, _n in loaded:
             try:
                 j = cache[code] if code in cache else fetch_daum(code)
                 daum_all[code] = daum_facts(j)
+                daum_compared[code] = bool(daum_all[code].get("close"))
+                if not daum_compared[code]:
+                    errors.append(
+                        "%s Daum 응답에 regularTradePrice 가 없어 종가를 대조하지 못함 "
+                        "— 수동 확인 전까지 발행 금지" % code)
             except Exception as e:
-                warnings.append("%s Daum 조회 실패 (%s) — 수동 확인 필요" % (code, e))
+                daum_compared[code] = False
+                errors.append(
+                    "%s Daum 조회 실패 (%s) — 종가·고저·거래량을 대조하지 못했다. "
+                    "errors 0 이 아니므로 이 상태로 발행하지 말 것" % (code, e))
+    else:
+        for code, _a, _r, _rc, _n in loaded:
+            daum_compared[code] = False
 
     # ── 2패스: 검사 ──
     for code, ana, rows, rc, name in loaded:
@@ -630,6 +658,7 @@ def main():
             "recomputed": {k: (round(v, 4) if isinstance(v, float) else v)
                            for k, v in rc.items()},
             "daum": dm,
+            "daum_compared": bool(daum_compared.get(code)),
             "arrangement": st,
             "unknown_numbers": unknown,
             "chart": chart,
@@ -640,6 +669,9 @@ def main():
         "manuscript": os.path.relpath(mpath, root),
         "generated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(),
         "status": "fail" if errors else "pass",
+        "daum_compared": (all(daum_compared.get(c) for c, *_ in loaded)
+                          if loaded else False),
+        "daum_compared_by_code": {c: bool(daum_compared.get(c)) for c, *_ in loaded},
         "error_count": len(errors),
         "warning_count": len(warnings),
         "errors": errors,

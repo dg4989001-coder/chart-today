@@ -74,7 +74,8 @@ WATCH_BUDGET_SEC    = int(os.environ.get("WATCH_BUDGET_SEC", "420"))
 # 종료 코드 3 으로 끝내 run 을 실패로 표시한다(daily.yml 이 한 번 다시 돌리고,
 # 그래도 실패하면 검수 세션이 실패한 run 을 보고 수동 실행을 다시 건다).
 PICK_STATS = {"checked": 0, "errors": 0, "budget_hit": False,
-              "fb_checked": 0, "fb_errors": 0, "fb_budget_hit": False}
+              "fb_checked": 0, "fb_errors": 0, "fb_budget_hit": False,
+              "close_range_rejects": 0, "official_close_missing": 0}
 OUTAGE_MIN_CHECKED = 10      # 이만큼은 검사해 봐야 비율을 믿는다
 OUTAGE_ERROR_RATIO = 0.5     # 검사한 종목의 절반 이상이 수집 실패면 데이터 장애
 
@@ -282,18 +283,24 @@ def daily_pykrx(code: str, start: str, end: str) -> pd.DataFrame:
 
 
 def daily(code: str, market: str | None, day: dt.date) -> pd.DataFrame:
-    return fix_official_closes(code, _daily_raw(code, market, day))
+    return assert_close_range(code, fix_official_closes(code, _daily_raw(code, market, day)))
 
 
 def _daily_raw(code: str, market: str | None, day: dt.date) -> pd.DataFrame:
-    try:
-        return daily_naver(code, day)
-    except Exception as e:
-        print(f"[warn] {code} 네이버 일봉 실패({e}) → 야후", file=sys.stderr)
+    # 2026-12-13 (형 지시 ②): 1차 출처를 네이버 → 야후로 바꿨다.
+    # 네이버 siseJson 의 일봉 종가는 시간외 단일가까지 반영된 값이라
+    # fix_official_closes() 의 Daum 보정이 실패하면 그대로 CSV 에 남는다.
+    # 2026-12-12 실측: 12-11 종가 29종목에서 Daum regularTradePrice 와
+    # 야후 일봉 종가가 29/29 일치했고, CSV(네이버 기반)는 18종목 중 11종목이 달랐다.
+    # 야후를 먼저 쓰면 Daum 보정이 실패해도 종가가 정규장 값으로 남는다.
     try:
         return daily_yahoo(code, market)
     except Exception as e:
-        print(f"[warn] {code} 야후 실패({e}) → pykrx", file=sys.stderr)
+        print(f"[warn] {code} 야후 일봉 실패({e}) → 네이버", file=sys.stderr)
+    try:
+        return daily_naver(code, day)
+    except Exception as e:
+        print(f"[warn] {code} 네이버 실패({e}) → pykrx", file=sys.stderr)
     start = (day - dt.timedelta(days=760)).strftime("%Y%m%d")
     return daily_pykrx(code, start, day.strftime("%Y%m%d"))
 
@@ -347,29 +354,79 @@ def daum_official_closes(code: str) -> dict:
     """{"YYYY-MM-DD": 정규장 종가} — 실패하면 빈 dict."""
     if code in _OFFICIAL_CACHE:
         return _OFFICIAL_CACHE[code]
+    # 2026-12-13 (형 지시 ②): 한 번 실패하면 그 종목의 전 구간 종가가 보정 없이
+    # 남는데, 예전에는 그 사실이 [warn] 한 줄로만 흘러갔다. 재시도 3회(2·5·10초)를
+    # 붙이고, 끝내 실패하면 PICK_STATS 에 세어 market.json 으로 드러낸다.
     out: dict = {}
-    try:
-        path = f"/api/charts/A{code}/days?limit=760&adjusted=true"
-        r = requests.get("https://finance.daum.net/api/home/sec",
-                         params={"path": path},
-                         headers={**UA, "Referer": f"https://finance.daum.net/quotes/A{code}"},
-                         timeout=15)
-        rows = r.json().get("data") or []
-        for i in range(1, len(rows)):
-            cur, prev = rows[i], rows[i - 1]
-            cp, cr = cur.get("changePrice"), cur.get("changeRate")
-            if cp is None or cr is None:
-                continue
-            px = cur.get("tradePrice") if cr == 0 else round(cp / cr)
-            d = str(prev.get("date"))[:10]
-            if px and px > 0 and len(d) == 10:
-                out[d] = int(px)
-        time.sleep(0.3)
-    except Exception as e:
-        print(f"[warn] Daum 정규장 종가 조회 실패 {code}: {e}", file=sys.stderr)
-        out = {}
+    last_err = None
+    for attempt, wait in enumerate(((0, 2), (2, 5), (5, 10))):
+        pre, _post = wait
+        if pre:
+            time.sleep(pre)
+        try:
+            path = f"/api/charts/A{code}/days?limit=760&adjusted=true"
+            r = requests.get("https://finance.daum.net/api/home/sec",
+                             params={"path": path},
+                             headers={**UA, "Referer": f"https://finance.daum.net/quotes/A{code}"},
+                             timeout=15)
+            rows = r.json().get("data") or []
+            for i in range(1, len(rows)):
+                cur, prev = rows[i], rows[i - 1]
+                cp, cr = cur.get("changePrice"), cur.get("changeRate")
+                if cp is None or cr is None:
+                    continue
+                px = cur.get("tradePrice") if cr == 0 else round(cp / cr)
+                d = str(prev.get("date"))[:10]
+                if px and px > 0 and len(d) == 10:
+                    out[d] = int(px)
+            if out:
+                break
+            last_err = "응답은 받았으나 종가를 하나도 만들지 못함"
+        except Exception as e:
+            last_err = e
+            out = {}
+        print(f"[warn] Daum 정규장 종가 조회 실패 {code} "
+              f"({attempt + 1}/3): {last_err}", file=sys.stderr)
+    if not out:
+        PICK_STATS["official_close_missing"] += 1
+        print(f"[err] Daum 정규장 종가 조회 3회 모두 실패 {code}: {last_err} "
+              f"— 전 구간 종가 보정 없이 진행(1차 출처 종가 그대로)", file=sys.stderr)
+    time.sleep(0.3)
     _OFFICIAL_CACHE[code] = out
     return out
+
+
+class CloseRangeError(RuntimeError):
+    """종가가 그날의 저가~고가 밖이다 — 물리적으로 불가능한 값."""
+
+
+def assert_close_range(code: str, df: pd.DataFrame) -> pd.DataFrame:
+    """CSV 로 쓰기 직전 `low <= close <= high` 를 전 행에 대해 확인한다.
+
+    2026-12-11 개선안 3-B 제안① (형 지시 ② 로 2026-12-13 반영).
+    에스피지 058610 의 12-02·11-20 행이 「종가 < 저가」 였다 — 이 한 줄로 걸린다.
+    어긋난 행이 있으면 그 종목을 버린다. 틀린 값으로 글을 쓰는 것보다 낫다.
+    """
+    if df is None or not len(df):
+        return df
+    need = {"low", "high", "close"}
+    if not need.issubset(df.columns):
+        return df
+    lo = pd.to_numeric(df["low"], errors="coerce")
+    hi = pd.to_numeric(df["high"], errors="coerce")
+    cl = pd.to_numeric(df["close"], errors="coerce")
+    ok = lo.isna() | hi.isna() | cl.isna() | ((cl >= lo) & (cl <= hi))
+    bad = ~ok
+    n = int(bad.sum())
+    if n:
+        PICK_STATS["close_range_rejects"] += 1
+        rows = df.loc[bad].tail(3)
+        detail = " · ".join(
+            f"{str(r['date'])[:10]} 저가 {r['low']:,.0f} / 종가 {r['close']:,.0f} / 고가 {r['high']:,.0f}"
+            for _, r in rows.iterrows())
+        raise CloseRangeError(
+            f"{code} 종가가 저가~고가 밖인 행 {n}개 — 종가 열 오염 (최근: {detail})")
+    return df
 
 
 def fix_official_closes(code: str, df: pd.DataFrame) -> pd.DataFrame:
