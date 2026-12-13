@@ -1,0 +1,33 @@
+{
+  "status": "ready",
+  "post_type": "weekly_report",
+  "trading_date": "2026-12-13",
+  "week_range": "2026-12-14 ~ 2026-12-18",
+  "title": "[12월 3주차 관전 포인트] 오라클·마이크론 실적과 코스피 5,000선 (12.14~12.18)",
+  "category": "시장 뉴스",
+  "tags": [
+    "관전포인트",
+    "코스피",
+    "오라클",
+    "마이크론",
+    "미국소매판매",
+    "유럽중앙은행",
+    "주간증시전망"
+  ],
+  "body_file": "post.html",
+  "body_format": "tistory_editor_html_fragment",
+  "body_sha256": "c556c7c417367dea29caa5e42b9a5c8cbb5fb9dd932ce5a09588a5ec7ffda9cd",
+  "body_bytes": 11632,
+  "charts": [
+    "out/charts/058610_20261211.png"
+  ],
+  "thumbnail": "out/charts/058610_20261211.png",
+  "visibility": "private",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-13T15:00:00+09:00",
+  "review": {
+    "corrections": 6,
+    "note": "지수는 Daum 지수 일별시세 300행으로 MA 재계산(12-12 주간 리포트 MA 6개와 일치), 20일선 위 마감 9거래일 연속(11-30~12-10) 시계열 확인. 관전 종목은 watchlist 87종목 전부 Yahoo 일봉 2년으로 재계산(12-11 행 없음 0개 제외), 조건 통과 7개 중 240일선 대비 상위 5개 게재, 5개+2개 종가와 최근 10거래일 종가 Daum 일치. 일정은 한국 기사 2건(아주경제·파이낸셜뉴스)과 해외 일정표 2건으로 날짜·시각 대조, 시각 미확인 일정(BOJ·미중 정상회담)은 제외. 다시 읽으며 표현 5건 수정, 선정 조건 나열 문장 1건 교체. 금지 문자열 전수 스캔 0건(title·tags 포함). 차트 058610_20261211.png 라벨(109,200원·0.00%) Daum 정본과 일치.",
+    "watch_stocks": "통과 7개: 네오오토·한국정보통신·우리넷·LG씨엔에스·에스피지·이수스페셜티케미컬·현대약품 중 상위 5개"
+  }
+}
