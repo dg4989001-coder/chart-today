@@ -445,6 +445,131 @@ def build(code, name, asof_cut=None):
         json.dump(s, f, ensure_ascii=False, indent=1)
     return s, png
 
+# ────────────────────────────────────────────────────────────
+# 지수 차트 (2026-12-13 형 승인 · 어사이드 확정 계약)
+#
+# 출처는 Daum `market_index/days` 하나뿐이다. 🔴 네이버로 내려가지 않는다 —
+# 네이버 일봉 종가는 시간외 단일가 반영값이고, 2026-12-13 커밋 d49c3359 에서
+# 종목 일봉의 1차 출처를 네이버에서 야후로 뺀 것과 같은 이유다.
+# Daum 이 실패하면 그날 지수 차트를 그리지 않는다(없는 게 틀린 것보다 낫다).
+#
+# 이 엔드포인트는 종가만 준다(시·고·저 없음). 그래서 캔들이 아니라 선 차트다.
+# 그림에 박는 라벨: 종가 · 일간 등락률 · 주간 등락률(금요일분만) · 20일선 이격.
+# 파일명: out/charts/KOSPI_<YYYYMMDD>.png · out/charts/KOSDAQ_<YYYYMMDD>.png
+# ────────────────────────────────────────────────────────────
+INDEX_SPECS = [("KOSPI", "코스피"), ("KOSDAQ", "코스닥")]
+INDEX_MA = [(5, "#FF8C00", 1.6), (20, "#E53935", 1.8), (60, "#7B1FA2", 1.4),
+            (120, "#0097A7", 1.4), (240, "#1B5E20", 2.6)]
+
+
+def daum_index_days(market: str, pages: int = 4) -> pd.DataFrame:
+    """Daum 지수 일별 시세 → date/close/change (오래된 순). 실패하면 예외.
+
+    4페이지(400행)를 받는다. 120일 창 전체에 240일선을 그리려면 240+119=359행이
+    필요하다. 3페이지(300행)면 240일선이 창 중간부터만 그려져 끊긴 것처럼 보인다.
+    """
+    rows = []
+    for pg in range(1, pages + 1):
+        r = requests.get("https://finance.daum.net/api/market_index/days",
+                         params={"page": pg, "perPage": 100,
+                                 "market": market, "pagination": "true"},
+                         headers={**_UA,
+                                  "Referer": "https://finance.daum.net/domestic/all_quotes"},
+                         timeout=15)
+        r.raise_for_status()
+        got = r.json().get("data") or []
+        if not got:
+            break
+        rows += got
+        time.sleep(0.3)
+    if not rows:
+        raise RuntimeError(f"{market} 지수 일별 시세 0행")
+    df = pd.DataFrame([{"date": str(x["date"])[:10],
+                        "close": float(x["tradePrice"]),
+                        "change": float(x.get("changePrice") or 0.0)} for x in rows])
+    df = df.drop_duplicates("date").sort_values("date").reset_index(drop=True)
+    if len(df) < 60:
+        raise RuntimeError(f"{market} 지수 {len(df)}행뿐 — 이동평균을 그릴 수 없음")
+    return df
+
+
+def _week_base_close(df: pd.DataFrame):
+    """그 주 직전 거래일 종가 — 주간 등락률의 분모."""
+    last = pd.Timestamp(df["date"].iloc[-1])
+    cur = last.isocalendar()[:2]
+    prev = df[[pd.Timestamp(d).isocalendar()[:2] != cur for d in df["date"]]]
+    return float(prev["close"].iloc[-1]) if len(prev) else None
+
+
+def draw_index(market: str, label: str, df: pd.DataFrame, window: int = 120) -> str:
+    asof = df["date"].iloc[-1]
+    close = float(df["close"].iloc[-1])
+    chg = float(df["change"].iloc[-1])
+    prev = close - chg
+    chg_pct = (close / prev - 1.0) * 100.0 if prev else 0.0
+    ma = {n: float(df["close"].rolling(n).mean().iloc[-1])
+          for n, _c, _w in INDEX_MA if len(df) >= n}
+    gap20 = (close / ma[20] - 1.0) * 100.0 if 20 in ma else None
+
+    # 주간 등락률은 금요일 생성분에만 (주말 글이 쓰는 차트)
+    wk_pct = None
+    if pd.Timestamp(asof).weekday() == 4:
+        base = _week_base_close(df)
+        if base:
+            wk_pct = (close / base - 1.0) * 100.0
+
+    d = df.tail(window).reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(12.0, 6.4), dpi=110)
+    fig.patch.set_facecolor(SURF); ax.set_facecolor(SURF)
+    x = np.arange(len(d))
+    ax.plot(x, d["close"], color=INK, lw=2.0, zorder=5, label="종가")
+    for n, c, w in INDEX_MA:
+        if len(df) < n:
+            continue
+        ser = df["close"].rolling(n).mean().tail(window).reset_index(drop=True)
+        ax.plot(x, ser, color=c, lw=w, zorder=4, label=f"{n}일선")
+    ax.grid(True, color=GRID, lw=0.7, zorder=0)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    step = max(1, len(d) // 8)
+    ax.set_xticks(x[::step]); ax.set_xticklabels([s[2:] for s in d["date"][::step]], fontsize=9)
+    ax.tick_params(colors=INK2, labelsize=9)
+    ax.legend(loc="best", fontsize=9, frameon=False, ncol=3)
+
+    sign = "▲" if chg > 0 else ("▼" if chg < 0 else "–")
+    head = f"{asof} 종가 {close:,.2f}  {sign}{abs(chg_pct):.2f}%"
+    if wk_pct is not None:
+        head += f"   ·   주간 {wk_pct:+.2f}%"
+    if gap20 is not None:
+        head += f"   ·   20일선 이격 {gap20:+.2f}%"
+    fig.suptitle(f"{label} ({market})", x=0.075, y=0.975, ha="left",
+                 fontsize=17, color=INK, fontweight="bold")
+    fig.text(0.075, 0.918, head, fontsize=10.5, color=INK2, ha="left")
+    fig.text(0.925, 0.975, "차트로 보는 오늘", fontsize=10, color=INK3, ha="right")
+    fig.text(0.075, 0.022, "데이터: 다음 금융 지수 일별 시세 · 지표는 종가 기준 자체 계산 "
+                           "· 본 차트는 정보 제공용이며 매매 권유가 아닙니다.",
+             fontsize=8.5, color=INK3, ha="left")
+    fig.subplots_adjust(left=0.075, right=0.925, top=0.875, bottom=0.095)
+    out = f"{CHARTS}/{market}_{asof.replace('-', '')}.png"
+    fig.savefig(out, facecolor=SURF); plt.close(fig)
+    print(f"[ok] {label} {asof} 종가 {close:,.2f} ({chg_pct:+.2f}%)"
+          + (f" 주간 {wk_pct:+.2f}%" if wk_pct is not None else "")
+          + f" 20일선 이격 {gap20:+.2f}% → {out}")
+    return out
+
+
+def build_index_charts() -> list:
+    """지수 차트 2장. 🔴 실패해도 run 을 멈추지 않는다 — 미발행 방지가 차트보다 우선."""
+    made = []
+    for market, label in INDEX_SPECS:
+        try:
+            made.append(draw_index(market, label, daum_index_days(market)))
+        except Exception as e:
+            print(f"[warn] {label} 지수 차트 생략: {e}", file=sys.stderr)
+    return made
+
+
 if __name__ == "__main__":
     mkt_path = f"{BASE}/out/market.json"
     mkt = json.load(open(mkt_path)) if os.path.exists(mkt_path) else {}
@@ -492,3 +617,10 @@ if __name__ == "__main__":
     print("\n[누적 수익률]", json.dumps(summary, ensure_ascii=False))
     for p in perf:
         print(f"  {p['name']:<12} {p['intro_close']:>10,} → {p['last_close']:>10,}  {p['return_pct']:+.2f}%")
+
+    # 지수 차트 — 어떤 실패도 원고 경로를 막지 않는다
+    try:
+        idx = build_index_charts()
+        print(f"\n[지수 차트] {len(idx)}장")
+    except Exception as e:
+        print(f"[warn] 지수 차트 단계 생략: {e}", file=sys.stderr)
