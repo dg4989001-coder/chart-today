@@ -1,0 +1,36 @@
+{
+  "status": "ready",
+  "post_type": "daily_hot",
+  "trading_date": "2026-12-15",
+  "title": "12월 15일 코스피 2.36% 하락 — 레인보우로보틱스 609,000원 7.98% 상승, LG씨엔에스 93,900원",
+  "category": "오늘의 핫종목",
+  "tags": [
+    "레인보우로보틱스",
+    "LG씨엔에스",
+    "로봇주",
+    "이동평균선",
+    "코스닥"
+  ],
+  "body_file": "post.html",
+  "body_format": "tistory_editor_html_fragment",
+  "body_sha256": "6ff8079deaa1f2d69c7f2b353e258663b11669e98c0be19baeac38ebf96172e2",
+  "body_bytes": 6906,
+  "charts": [
+    "out/charts/277810_20261215.png",
+    "out/charts/064400_20261215.png"
+  ],
+  "thumbnail": "out/charts/277810_20261215.png",
+  "visibility": "private",
+  "source_manuscript": "claude/발행분-067-20261215.md",
+  "source_commit": "3b0d8620f196157575efa60a7f95e321dfd6b522",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-15T17:20:00+09:00",
+  "review": {
+    "numeric_errors": 5,
+    "corrections": 36,
+    "verify_status": "fail",
+    "verify_errors": 2,
+    "verify_warnings": 6,
+    "note": "수치 정정·삭제 17건(레인보우로보틱스 고가 Daum 614,000 vs 야후·CSV 610,000 불일치로 고가와 120거래일 고점 서술 삭제, 240일선 절대값은 CSV 543,294·야후 543,254 불일치로 삭제하고 대비율만 소수 1자리 12.1%로 유지, 52주 고점 대비 -37.8→-37.79%, 거래량 주식 수 삭제, 「단기 정배열」을 60·120·240일선 구간 미정렬로 정정하고 ma60·ma120 추가, 캔들 4값 재분해 / LG씨엔에스 「20일선과 14% 이격」을 17.44%로 정정, 240일선 대비 +28.8→+28.84%, 52주 고점 대비 -38.7→-38.75%, 240일선 절대값 삭제(CSV 72,880·야후 72,879), 거래량 주식 수 삭제, MACD 히스토그램 「유지」를 전일 1,823.5에서 축소로 정정, 120거래일 고점 날짜와 대비율 추가 / 코스피·코스닥 지수 등락 추가, RSI 전일값 추가). 조언·전망·해석 문장 16건과 지표 해석 표 1개 삭제, 네이버 미러 출처 링크 3건 삭제, 면책 4줄 삭제, 어색한 어미 8건 교체. verify errors 2건 중 고가 불일치는 반영(해당 서술 삭제), 52주 저점 불일치(analysis 300,500 vs Daum 298,000)는 본문에 52주 저점을 쓰지 않아 해당 서술 없음. 종가·등락률은 Daum regularTradePrice 와 야후 2년 일봉이 두 종목 모두 일치. 두 종목의 당일 개별 재료는 확인되지 않아 재료 문장을 넣지 않았습니다."
+  }
+}
