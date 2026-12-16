@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "rows": [
   {
    "code": "000660",
@@ -7,9 +7,9 @@
    "market": "KOSPI",
    "intro_date": "2026-09-04",
    "intro_close": 1647000,
-   "last_close": 1155000,
-   "last_date": "2026.12.15",
-   "return_pct": -29.87
+   "last_close": 1176000,
+   "last_date": "2026.12.16",
+   "return_pct": -28.6
   },
   {
    "code": "108490",
@@ -17,9 +17,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-04",
    "intro_close": 304500,
-   "last_close": 289500,
-   "last_date": "2026.12.11",
-   "return_pct": -4.93
+   "last_close": 271500,
+   "last_date": "2026.12.16",
+   "return_pct": -10.84
   },
   {
    "code": "030530",
@@ -37,9 +37,9 @@
    "market": "KOSPI",
    "intro_date": "2026-09-07",
    "intro_close": 270000,
-   "last_close": 171700,
-   "last_date": "2026.12.15",
-   "return_pct": -36.41
+   "last_close": 174000,
+   "last_date": "2026.12.16",
+   "return_pct": -35.56
   },
   {
    "code": "161580",
@@ -47,9 +47,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 33500,
-   "last_close": 25950,
-   "last_date": "2026.12.15",
-   "return_pct": -22.54
+   "last_close": 26450,
+   "last_date": "2026.12.16",
+   "return_pct": -21.04
   },
   {
    "code": "212560",
@@ -57,9 +57,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 11880,
-   "last_close": 14440,
-   "last_date": "2026.12.11",
-   "return_pct": 21.55
+   "last_close": 14780,
+   "last_date": "2026.12.16",
+   "return_pct": 24.41
   },
   {
    "code": "036930",
@@ -67,9 +67,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 187200,
-   "last_close": 145800,
-   "last_date": "2026.12.15",
-   "return_pct": -22.12
+   "last_close": 149400,
+   "last_date": "2026.12.16",
+   "return_pct": -20.19
   },
   {
    "code": "024060",
@@ -77,9 +77,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-10",
    "intro_close": 14510,
-   "last_close": 9410,
-   "last_date": "2026.12.15",
-   "return_pct": -35.15
+   "last_close": 9240,
+   "last_date": "2026.12.16",
+   "return_pct": -36.32
   },
   {
    "code": "100590",
@@ -87,9 +87,9 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-10",
    "intro_close": 4970,
-   "last_close": 4645,
-   "last_date": "2026.12.15",
-   "return_pct": -6.54
+   "last_close": 4565,
+   "last_date": "2026.12.16",
+   "return_pct": -8.15
   },
   {
    "code": "187660",
@@ -557,9 +557,9 @@
    "market": "KOSPI",
    "intro_date": "2026-10-14",
    "intro_close": 591000,
-   "last_close": 473000,
-   "last_date": "2026.12.10",
-   "return_pct": -19.97
+   "last_close": 485500,
+   "last_date": "2026.12.16",
+   "return_pct": -17.85
   },
   {
    "code": "028670",
@@ -877,7 +877,7 @@
   "up": 22,
   "down": 65,
   "flat": 0,
-  "avg_return_pct": -13.49
+  "avg_return_pct": -13.46
  },
  "failed": []
 }

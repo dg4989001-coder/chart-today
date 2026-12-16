@@ -1,84 +1,44 @@
 {
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "source": "naver",
  "picked": [
   {
-   "code": "277810",
-   "name": "레인보우로보틱스",
-   "market": "KOSDAQ",
-   "chg": 8.16,
-   "value": 167195510000.0,
-   "mcap": 11833900000000.0,
-   "news": [
-    {
-     "title": "코스피 5000선 턱걸이…AI규제 우려에 외인 2.8조 매도[시황종합]",
-     "office": "뉴스1",
-     "datetime": "202612151637",
-     "url": "https://n.news.naver.com/mnews/article/421/0009346671"
-    },
-    {
-     "title": "[서울데이터랩]마감 직후 인기 검색 종목 20選",
-     "office": "서울신문",
-     "datetime": "202612151626",
-     "url": "https://n.news.naver.com/mnews/article/081/0003709095"
-    },
-    {
-     "title": "[마감시황]코스닥, 740.52로 0.86% 반등 마감…외국인 팔자에도 로봇주...",
-     "office": "서울신문",
-     "datetime": "202612151626",
-     "url": "https://n.news.naver.com/mnews/article/081/0003709092"
-    },
-    {
-     "title": "[르포] '인형 뽑기'하듯 동작 가르치면 다음 날 공장 로봇이 '척척'",
-     "office": "디지털데일리",
-     "datetime": "202612151623",
-     "url": "https://n.news.naver.com/mnews/article/138/0002252195"
-    },
-    {
-     "title": "외국인 또 2.8조 던졌다...코스피, 5000선 간신히 턱걸이",
-     "office": "비즈워치",
-     "datetime": "202612151622",
-     "url": "https://n.news.naver.com/mnews/article/648/0000053546"
-    }
-   ]
-  },
-  {
-   "code": "064400",
-   "name": "LG씨엔에스",
+   "code": "006400",
+   "name": "삼성SDI",
    "market": "KOSPI",
-   "chg": 1.19,
-   "value": 131165382800.0,
-   "mcap": 9078200000000.0,
+   "chg": 1.47,
+   "value": 218206560000.0,
+   "mcap": 39003400000000.0,
    "news": [
     {
-     "title": "LG CNS 엔트루 컨설팅·캐스팅엔, 기업 비용관리 체계와 AI 구매 혁신 ...",
-     "office": "전자신문",
-     "datetime": "202612151654",
-     "url": "https://n.news.naver.com/mnews/article/030/0003497295"
+     "title": "'오천피' 턱걸이 마감…외국인, 9거래일 연속 '팔자세'",
+     "office": "MBN",
+     "datetime": "202612161633",
+     "url": "https://n.news.naver.com/mnews/article/057/0001982946"
     },
     {
-     "title": "역시 반도체…삼성전자 5년 만에 입사 선호도 1위",
-     "office": "매경이코노미",
-     "datetime": "202612151653",
-     "url": "https://n.news.naver.com/mnews/article/024/0000110335"
+     "title": "코스피, 반도체 반등에 5000선 회복…외국인 9일째 '팔자' [fn마감시황...",
+     "office": "파이낸셜뉴스",
+     "datetime": "202612161626",
+     "url": "https://n.news.naver.com/mnews/article/014/0005620290"
     },
     {
-     "title": "새마을금고, 100억 투입해 검사시스템 개편…“이상 징후 탐지 강화”",
+     "title": "코스피, 반도체 반등에 5000선 사수…원·달러환율 1350원 마감",
      "office": "디지털타임스",
-     "datetime": "202612151640",
-     "url": "https://n.news.naver.com/mnews/article/029/0003064639"
+     "datetime": "202612161616",
+     "url": "https://n.news.naver.com/mnews/article/029/0003064861"
     },
     {
-     "title": "새마을금고, 100억 투입해 검사시스템 개편",
-     "office": "서울경제",
-     "datetime": "202612151628",
-     "url": "https://n.news.naver.com/mnews/article/011/0004693062"
+     "title": "코스피, 낙폭 딛고 '5000피' 탈환 마감⋯저가 매수세 유입",
+     "office": "아이뉴스24",
+     "datetime": "202612161607",
+     "url": "https://n.news.naver.com/mnews/article/031/0001084609"
     },
     {
-     "title": "[서울데이터랩]마감 직후 인기 검색 종목 20選",
-     "office": "서울신문",
-     "datetime": "202612151626",
-     "url": "https://n.news.naver.com/mnews/article/081/0003709095"
+     "title": "[마켓뷰] 소폭 반등한 코스피… 외국인 자금 이탈은 지속",
+     "office": "조선비즈",
+     "datetime": "202612161555",
+     "url": "https://n.news.naver.com/mnews/article/366/0001212128"
     }
    ]
   }
@@ -91,8 +51,8 @@
    "market": "KOSPI",
    "intro_date": "2026-09-04",
    "intro_close": 1647000,
-   "last_close": 1155000,
-   "last_date": "2026-12-15"
+   "last_close": 1176000,
+   "last_date": "2026-12-16"
   },
   {
    "code": "108490",
@@ -100,8 +60,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-04",
    "intro_close": 304500,
-   "last_close": 289500,
-   "last_date": "2026-12-11"
+   "last_close": 271500,
+   "last_date": "2026-12-16"
   },
   {
    "code": "030530",
@@ -118,8 +78,8 @@
    "market": "KOSPI",
    "intro_date": "2026-09-07",
    "intro_close": 270000,
-   "last_close": 171700,
-   "last_date": "2026-12-15"
+   "last_close": 174000,
+   "last_date": "2026-12-16"
   },
   {
    "code": "161580",
@@ -127,8 +87,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 33500,
-   "last_close": 25950,
-   "last_date": "2026-12-15"
+   "last_close": 26450,
+   "last_date": "2026-12-16"
   },
   {
    "code": "212560",
@@ -136,8 +96,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 11880,
-   "last_close": 14440,
-   "last_date": "2026-12-11"
+   "last_close": 14780,
+   "last_date": "2026-12-16"
   },
   {
    "code": "036930",
@@ -145,8 +105,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-07",
    "intro_close": 187200,
-   "last_close": 145800,
-   "last_date": "2026-12-15"
+   "last_close": 149400,
+   "last_date": "2026-12-16"
   },
   {
    "code": "024060",
@@ -154,8 +114,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-10",
    "intro_close": 14510,
-   "last_close": 9410,
-   "last_date": "2026-12-15"
+   "last_close": 9240,
+   "last_date": "2026-12-16"
   },
   {
    "code": "100590",
@@ -163,8 +123,8 @@
    "market": "KOSDAQ",
    "intro_date": "2026-09-10",
    "intro_close": 4970,
-   "last_close": 4645,
-   "last_date": "2026-12-15"
+   "last_close": 4565,
+   "last_date": "2026-12-16"
   },
   {
    "code": "187660",
@@ -870,15 +830,15 @@
   }
  ],
  "pick_stats": {
-  "checked": 24,
+  "checked": 10,
   "errors": 2,
-  "budget_hit": false,
-  "fb_checked": 0,
-  "fb_errors": 0,
-  "fb_budget_hit": false,
-  "close_range_rejects": 14,
-  "official_close_missing": 0,
+  "budget_hit": true,
+  "fb_checked": 4,
+  "fb_errors": 1,
+  "fb_budget_hit": true,
+  "close_range_rejects": 4,
+  "official_close_missing": 20,
   "outage": null
  },
- "generated_at": "2026-12-15T08:00:53.227996+00:00"
+ "generated_at": "2026-12-16T08:18:01.793456+00:00"
 }

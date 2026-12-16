@@ -5,8 +5,8 @@
   "market": "KOSPI",
   "intro_date": "2026-09-04",
   "intro_close": 1647000,
-  "last_close": 1155000,
-  "last_date": "2026-12-15"
+  "last_close": 1176000,
+  "last_date": "2026-12-16"
  },
  {
   "code": "108490",
@@ -14,8 +14,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-04",
   "intro_close": 304500,
-  "last_close": 289500,
-  "last_date": "2026-12-11"
+  "last_close": 271500,
+  "last_date": "2026-12-16"
  },
  {
   "code": "030530",
@@ -32,8 +32,8 @@
   "market": "KOSPI",
   "intro_date": "2026-09-07",
   "intro_close": 270000,
-  "last_close": 171700,
-  "last_date": "2026-12-15"
+  "last_close": 174000,
+  "last_date": "2026-12-16"
  },
  {
   "code": "161580",
@@ -41,8 +41,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-07",
   "intro_close": 33500,
-  "last_close": 25950,
-  "last_date": "2026-12-15"
+  "last_close": 26450,
+  "last_date": "2026-12-16"
  },
  {
   "code": "212560",
@@ -50,8 +50,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-07",
   "intro_close": 11880,
-  "last_close": 14440,
-  "last_date": "2026-12-11"
+  "last_close": 14780,
+  "last_date": "2026-12-16"
  },
  {
   "code": "036930",
@@ -59,8 +59,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-07",
   "intro_close": 187200,
-  "last_close": 145800,
-  "last_date": "2026-12-15"
+  "last_close": 149400,
+  "last_date": "2026-12-16"
  },
  {
   "code": "024060",
@@ -68,8 +68,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-10",
   "intro_close": 14510,
-  "last_close": 9410,
-  "last_date": "2026-12-15"
+  "last_close": 9240,
+  "last_date": "2026-12-16"
  },
  {
   "code": "100590",
@@ -77,8 +77,8 @@
   "market": "KOSDAQ",
   "intro_date": "2026-09-10",
   "intro_close": 4970,
-  "last_close": 4645,
-  "last_date": "2026-12-15"
+  "last_close": 4565,
+  "last_date": "2026-12-16"
  },
  {
   "code": "187660",
