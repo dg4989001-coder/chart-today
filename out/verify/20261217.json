@@ -1,0 +1,184 @@
+{
+ "trading_date": "20261217",
+ "manuscript": "claude/발행분-069-20261217.md",
+ "generated_at": "2026-12-17T17:03:30.381066+09:00",
+ "status": "pass",
+ "daum_compared": true,
+ "daum_compared_by_code": {
+  "018260": true,
+  "066570": true
+ },
+ "error_count": 0,
+ "warning_count": 7,
+ "errors": [],
+ "warnings": [
+  "018260 ma60 = 222111.7 (analysis 에 없음 — 정배열 판정에 사용)",
+  "018260 ma120 = 218771.7 (analysis 에 없음 — 정배열 판정에 사용)",
+  "삼성에스디에스(018260) 출처 불명 수치 1건 — analysis·CSV·Daum 어디에서도 값을 못 찾음: 52주",
+  "066570 거래량 차이 3% 초과 — analysis 1090487.0 / Daum 1055106.0 (Daum accTradeVolume 은 시간외 포함이라 장 마감 뒤에는 늘어난다)",
+  "066570 ma60 = 161950.0 (analysis 에 없음 — 정배열 판정에 사용)",
+  "066570 ma120 = 176311.7 (analysis 에 없음 — 정배열 판정에 사용)",
+  "LG전자(066570) 출처 불명 수치 1건 — analysis·CSV·Daum 어디에서도 값을 못 찾음: 52주"
+ ],
+ "stocks": {
+  "018260": {
+   "name": "삼성에스디에스",
+   "recomputed": {
+    "ma5": 281100.0,
+    "ma10": 275300.0,
+    "ma20": 239050.0,
+    "ma60": 222111.6667,
+    "ma120": 218771.6667,
+    "ma240": 200847.5,
+    "rsi": 67.5906,
+    "macd": 19750.0464,
+    "macd_sig": 14824.115,
+    "macd_hist": 4925.9314,
+    "tenkan": 271000.0,
+    "kijun": 235750.0,
+    "recent60_high": 299000.0,
+    "recent60_low": 172500.0,
+    "recent120_high": 299000.0,
+    "recent120_low": 172500.0,
+    "recent240_high": 388500.0,
+    "recent240_low": 146100.0,
+    "high_52w_calendar": 388500.0,
+    "low_52w_calendar": 146100.0,
+    "high_52w_calendar_date": "2026-06-01",
+    "low_52w_calendar_date": "2026-04-13",
+    "vol_ma20_prev": 557610.35,
+    "vol_ratio": 1.3471,
+    "open": 270000.0,
+    "high": 295000.0,
+    "low": 264000.0,
+    "close": 291500.0,
+    "volume": 751140.0,
+    "prev_close": 272500.0,
+    "date": "2026-12-17"
+   },
+   "daum": {
+    "name": "삼성에스디에스",
+    "market": "KOSPI",
+    "tradeDate": "20261217",
+    "close": 291500.0,
+    "prev_close": 272500.0,
+    "open": 270000.0,
+    "high": 295000.0,
+    "low": 264000.0,
+    "volume": 734092,
+    "chg_pct": 6.972477064220173,
+    "high_52w": 388500.0,
+    "low_52w": 146100.0,
+    "high_52w_date": "2026-06-01",
+    "low_52w_date": "2026-04-13",
+    "listing_date": "2014-11-14",
+    "market_cap": 22633006500000
+   },
+   "daum_compared": true,
+   "arrangement": {
+    "full": true,
+    "short": true,
+    "broken": [],
+    "values": {
+     "ma5": 281100.0,
+     "ma10": 275300.0,
+     "ma20": 239050.0,
+     "ma60": 222111.66666666666,
+     "ma120": 218771.66666666666,
+     "ma240": 200847.5
+    }
+   },
+   "unknown_numbers": [
+    {
+     "value": "52주",
+     "context": "있습니다. 주봉 20선은 226,885원으로 종가가 그 위에 있습니다. 52주 고점 388,500원 대비로는 25.0% 낮은 수준입니다. 뉴스로"
+    }
+   ],
+   "chart": {
+    "path": "./out/charts/018260_20261217.png",
+    "bytes": 292029
+   }
+  },
+  "066570": {
+   "name": "LG전자",
+   "recomputed": {
+    "ma5": 152000.0,
+    "ma10": 151870.0,
+    "ma20": 147800.0,
+    "ma60": 161950.0,
+    "ma120": 176311.6667,
+    "ma240": 161306.6667,
+    "rsi": 57.5689,
+    "macd": 1189.9457,
+    "macd_sig": -381.3497,
+    "macd_hist": 1571.2954,
+    "tenkan": 152900.0,
+    "kijun": 144500.0,
+    "recent60_high": 238000.0,
+    "recent60_low": 120800.0,
+    "recent120_high": 238000.0,
+    "recent120_low": 120800.0,
+    "recent240_high": 438000.0,
+    "recent240_low": 86600.0,
+    "high_52w_calendar": 438000.0,
+    "low_52w_calendar": 86600.0,
+    "high_52w_calendar_date": "2026-06-02",
+    "low_52w_calendar_date": "2026-01-12",
+    "vol_ma20_prev": 745234.15,
+    "vol_ratio": 1.4633,
+    "open": 152900.0,
+    "high": 162200.0,
+    "low": 152400.0,
+    "close": 161500.0,
+    "volume": 1090487.0,
+    "prev_close": 149800.0,
+    "date": "2026-12-17"
+   },
+   "daum": {
+    "name": "LG전자",
+    "market": "KOSPI",
+    "tradeDate": "20261217",
+    "close": 161500.0,
+    "prev_close": 149800.0,
+    "open": 152900.0,
+    "high": 162200.0,
+    "low": 152400.0,
+    "volume": 1055106,
+    "chg_pct": 7.810413885180245,
+    "high_52w": 438000.0,
+    "low_52w": 86600.0,
+    "high_52w_date": "2026-06-02",
+    "low_52w_date": "2026-01-12",
+    "listing_date": "2002-04-22",
+    "market_cap": 26257003645600
+   },
+   "daum_compared": true,
+   "arrangement": {
+    "full": false,
+    "short": true,
+    "broken": [
+     "ma20(147800.0) <= ma60(161950.0)",
+     "ma60(161950.0) <= ma120(176311.7)"
+    ],
+    "values": {
+     "ma5": 152000.0,
+     "ma10": 151870.0,
+     "ma20": 147800.0,
+     "ma60": 161950.0,
+     "ma120": 176311.66666666666,
+     "ma240": 161306.66666666666
+    }
+   },
+   "unknown_numbers": [
+    {
+     "value": "52주",
+     "context": "램 1,571.3을 유지하고 있습니다. RSI(14)는 57.6입니다. 52주 고점 438,000원 대비로는 63.1% 낮은 위치입니다. 전자신"
+    }
+   ],
+   "chart": {
+    "path": "./out/charts/066570_20261217.png",
+    "bytes": 302504
+   }
+  }
+ }
+}
