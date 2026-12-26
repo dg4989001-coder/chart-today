@@ -1,0 +1,29 @@
+{
+  "status": "ready",
+  "post_type": "weekly_report",
+  "trading_date": "2026-12-26",
+  "week_range": "2026-12-21 ~ 2026-12-24",
+  "title": "[12월 4주차 주간 리포트] 코스피 5,246.43(+1.86%)·코스닥 737.23(−1.30%) — 미국 반도체 수출통제 법안이 흔든 나흘 (2026.12.21~24)",
+  "category": "시장 뉴스",
+  "tags": [
+    "주간리포트",
+    "코스피",
+    "코스닥",
+    "반도체수출통제"
+  ],
+  "body_file": "post.html",
+  "body_format": "tistory_editor_html_fragment",
+  "body_sha256": "d13ebbef0974f8114ddf713a516f2fee39ab34383411cb971adaa21c0bebad02",
+  "body_bytes": 19240,
+  "charts": [
+    "out/charts/211270_20261224.png"
+  ],
+  "thumbnail": "out/charts/211270_20261224.png",
+  "visibility": "private",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-26T15:15:00+09:00",
+  "review": {
+    "corrections": 0,
+    "note": "주간 리포트 신규 작성분."
+  }
+}
